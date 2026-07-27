@@ -1,0 +1,123 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Club {
+  id                 Int      @id @default(autoincrement())
+  name               String
+  department         String
+  description        String
+  facultyCoordinator String
+  president          String
+  secretary          String
+  treasurer          String
+  contactEmail       String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  members            Member[]
+  events             Event[]
+}
+
+model Member {
+  id             Int      @id @default(autoincrement())
+  name           String
+  registerNumber String
+  department     String
+  year           Int
+  role           String
+  phone          String
+  email          String
+  clubId         Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  club           Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id                   Int        @id @default(autoincrement())
+  name                 String
+  clubId               Int
+  eventDate            DateTime
+  venue                String
+  expectedParticipants Int
+  status               String     @default("Upcoming")
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  club                 Club       @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  budgets              Budget[]
+  expenses             Expense[]
+  sponsors             Sponsor[]
+  tasks                Task[]
+  feedbacks            Feedback[]
+}
+
+model Budget {
+  id               Int      @id @default(autoincrement())
+  eventId          Int      @unique
+  allocatedBudget  Float
+  sponsorAmount    Float    @default(0)
+  estimatedExpense Float    @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  event            Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  eventId     Int
+  category    String
+  amount      Float
+  description String
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model Sponsor {
+  id                 Int      @id @default(autoincrement())
+  companyName        String
+  contactPerson      String
+  contributionAmount Float
+  eventId            Int
+  phone              String
+  email              String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id         Int      @id @default(autoincrement())
+  name       String
+  eventId    Int
+  assignedTo String
+  deadline   DateTime
+  status     String   @default("Pending")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  rating    Int
+  comments  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}

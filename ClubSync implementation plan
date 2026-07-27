@@ -1,0 +1,72 @@
+# Goal: ClubSync – Smart Club & Event Budget Management System
+
+The goal of this task is to build a full-stack, modern CRUD web application for college clubs. The application will handle modules for Clubs, Members, Events, Budgets, Expenses, Sponsors, Tasks, and Feedback. It will include a dashboard with analytical cards and a reporting system.
+
+## User Review Required
+
+> [!IMPORTANT]
+> Since this is a massive application with 10 different modules, I propose using **Next.js (App Router)** as the framework. It allows us to easily combine the backend API and frontend in a single codebase, making the project highly suitable for a college mini-project.
+> 
+> For the database, I propose using **SQLite** managed by **Prisma ORM**. It requires zero manual installation and runs natively inside the project folder, making setup effortless.
+> 
+> For styling, per your requirement to avoid TailwindCSS unless specified, I will use **Vanilla CSS** with a robust CSS-variables based design system (White, Blue, Purple theme) to ensure a premium look.
+
+## Open Questions
+
+> [!WARNING]
+> 1. **Authentication**: You requested "simple Admin Login, no complicated authentication". Is it acceptable to use a hardcoded admin password (e.g., `admin123`) verified via a simple session cookie, or do you want a full User Registration system for multiple admins?
+> 2. **Reports (PDF)**: You requested PDF Export. Is it acceptable to use the browser's native `window.print()` functionality customized for print-friendly CSS layouts, or do you strictly need a server-side PDF generation library? (Browser print is usually preferred for simplicity and speed).
+
+## Proposed Architecture
+
+1. **Framework**: Next.js 14+ (App Router)
+2. **Database**: SQLite (via Prisma ORM)
+3. **Styling**: Vanilla CSS (Global variables, CSS modules)
+4. **Icons**: Lucide React or similar minimal icon set
+5. **Charts**: Chart.js or Recharts
+
+## Proposed Database Schema (Prisma)
+
+- **Club**: `id`, `name`, `department`, `description`, `facultyCoordinator`, `president`, `secretary`, `treasurer`, `contactEmail`
+- **Member**: `id`, `name`, `registerNumber`, `department`, `year`, `role`, `phone`, `email`, `clubId`
+- **Event**: `id`, `name`, `clubId`, `eventDate`, `venue`, `expectedParticipants`, `status`
+- **Budget**: `id`, `eventId`, `allocatedBudget`, `sponsorAmount`, `estimatedExpense`
+- **Expense**: `id`, `eventId`, `category`, `amount`, `description`, `date`
+- **Sponsor**: `id`, `companyName`, `contactPerson`, `contributionAmount`, `eventId`, `phone`, `email`
+- **Task**: `id`, `name`, `eventId`, `assignedTo`, `deadline`, `status`
+- **Feedback**: `id`, `eventId`, `rating`, `comments`
+
+## Implementation Phases
+
+### Phase 1: Foundation & Setup
+- Initialize Next.js project with TypeScript.
+- Install and configure Prisma with SQLite.
+- Define Prisma schema and apply migrations.
+
+### Phase 2: Design System & Layout
+- Implement `global.css` with the white, blue, and purple theme.
+- Create reusable UI components: Sidebar, Header, Cards, Tables, Modals, Forms, Buttons, and Progress Bars.
+- Set up the main application layout (`app/layout.tsx`).
+
+### Phase 3: Backend API Development
+- Implement CRUD API routes (`app/api/...`) for: Clubs, Members, Events, Budgets, Expenses, Sponsors, Tasks, and Feedback.
+- Implement server-side calculations for Budget Utilization and Remaining Budget.
+
+### Phase 4: Frontend Module Development
+- **Auth**: Simple login page.
+- **Clubs & Members**: Listing, Create, Edit, Delete with relationships.
+- **Events & Tasks**: Event management and associated task checklists.
+- **Finance (Budgets, Expenses, Sponsors)**: Budget tracking, expense logging, and sponsor details with visual warnings for exceeded budgets.
+- **Feedback**: Rating system display.
+
+### Phase 5: Dashboard & Reports
+- **Dashboard**: Aggregate data from APIs to show total counts, recent activities, and charts (Budget vs Expenses, Events per Month). Calculate and display the "Top Club" based on criteria.
+- **Reports**: Dedicated pages for generating data views that can be printed to PDF.
+
+## Verification Plan
+
+### Automated/Manual Verification
+- Run Next.js development server to verify UI rendering and responsiveness.
+- Manually test CRUD operations across all 8 modules using the frontend interface.
+- Ensure dashboard calculations (Remaining Budget, Budget Utilization %) dynamically update upon adding expenses.
+- Verify that exceeding the budget visually triggers the "⚠ Budget Exceeded" alert.
